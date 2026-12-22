@@ -15,15 +15,22 @@ jobs:
         with:
           node-version: 20
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
 
+      - name: Prepare app icon
+        run: |
+          mkdir -p assets
+          python3 -c "from PIL import Image; Image.open('image_8196c61.jpg').convert('RGBA').save('assets/icon.png')"
+
       - name: Install dependencies and generate Android project
         run: |
           npm install
+          npm install --save-dev @capacitor/assets
           npx cap add android
+          npx @capacitor/assets generate --android --iconBackgroundColor '#ffffff'
           npx cap sync android
 
       - name: Build debug APK
